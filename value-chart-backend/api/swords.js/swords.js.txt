@@ -1,0 +1,66 @@
+const express = require("express");
+const cors = require("cors");
+const bodyParser = require("body-parser");
+const fs = require("fs-extra");
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const ADMIN_PASSWORD = "seninsifren"; // burayı değiştir
+
+app.use(cors());
+app.use(bodyParser.json());
+
+// JSON oku
+const readData = async () => {
+  const data = await fs.readFile("data.json", "utf8");
+  return JSON.parse(data);
+};
+
+// JSON yaz
+const writeData = async (data) => {
+  await fs.writeFile("data.json", JSON.stringify(data, null, 2));
+};
+
+// GET all swords
+app.get("/swords", async (req, res) => {
+  const data = await readData();
+  res.json(data);
+});
+
+// POST add new sword
+app.post("/swords", async (req, res) => {
+  if (req.body.password !== ADMIN_PASSWORD) {
+    return res.status(403).json({ error: "Unauthorized" });
+  }
+  const data = await readData();
+  const newSword = { id: Date.now(), ...req.body.sword };
+  data.push(newSword);
+  await writeData(data);
+  res.json(newSword);
+});
+
+// PUT update sword
+app.put("/swords/:id", async (req, res) => {
+  if (req.body.password !== ADMIN_PASSWORD) {
+    return res.status(403).json({ error: "Unauthorized" });
+  }
+  let data = await readData();
+  data = data.map((s) =>
+    s.id == req.params.id ? { ...s, ...req.body.sword } : s
+  );
+  await writeData(data);
+  res.json({ success: true });
+});
+
+// DELETE sword
+app.delete("/swords/:id", async (req, res) => {
+  if (req.body.password !== ADMIN_PASSWORD) {
+    return res.status(403).json({ error: "Unauthorized" });
+  }
+  let data = await readData();
+  data = data.filter((s) => s.id != req.params.id);
+  await writeData(data);
+  res.json({ success: true });
+});
+
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

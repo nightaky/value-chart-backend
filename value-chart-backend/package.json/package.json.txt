@@ -1,0 +1,12 @@
+{
+  "name": "value-chart-backend",
+  "version": "1.0.0",
+  "description": "Backend for Value Chart (Vercel API talking to Supabase)",
+  "main": "api/swords.js",
+  "scripts": {
+    "start": "node api/swords.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.30.0"
+  }
+}
